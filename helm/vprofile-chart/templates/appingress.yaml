@@ -5,6 +5,7 @@ metadata:
   name: vpro-ingress
   annotations:
     nginx.org/ssl-redirect: "true"
+    acme.cert-manager.io/http01-edit-in-place: "true"
 spec:
   ingressClassName: {{ .Values.ingress.className | quote }}
 {{- if .Values.ingress.tlsSecretName }}
