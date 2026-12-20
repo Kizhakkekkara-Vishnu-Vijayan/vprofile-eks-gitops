@@ -12,6 +12,8 @@ on:
       - 'eks/**'
       - 'README.md'
       - 'docs/**'
+      - 'terraform/**'
+      - 'scripts/**'
 
   workflow_dispatch:
 
