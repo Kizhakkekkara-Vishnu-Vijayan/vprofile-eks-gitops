@@ -3,7 +3,7 @@ app:
   replicas: 1
   image:
     repository: docvishnu1/vprofileapp
-    tag: "sha-eb816807e5df3172cab88bf1108115e5513d414c"
+    tag: "sha-0c6f1a151f1179e82c6a68636f05a15ace4a0e0d"
     pullPolicy: IfNotPresent
   resources:
     requests:
