@@ -1,3 +1,4 @@
+# Java / IDE / operating system (original project exclusions)
 target/
 *.log
 .env
@@ -9,3 +10,26 @@ target/
 .idea/
 .vscode/
 .DS_Store
+
+# Terraform: never commit downloaded providers, local state, plan files or crash diagnostics
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfplan.*
+*.plan
+crash.log
+crash.*.log
+.terraform.tfstate.lock.info
+**/.terraform.tfstate.lock.info
+*.tfbackend
+*.backend.hcl
+terraform.tfvars
+terraform.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+*.retry
+
+# IMPORTANT: DO track .terraform.lock.hcl in each stage.
+# DO track terraform/*/environments/{dev,uat,prod}.tfvars if they contain no secrets.
+# DO track *.tf source files and bootstrap certificate/issuer YAML (no private keys).

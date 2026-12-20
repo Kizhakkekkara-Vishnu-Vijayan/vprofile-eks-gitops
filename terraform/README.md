@@ -1,11 +1,11 @@
-# Terraform workspace scaffold — not yet deployable
+# Terraform for VProfile EKS — two independent states, three CLI workspaces
 
-The uploaded `vprofile-eks-gitops-main.zip` does not contain Terraform modules. This overlay establishes the root directories, backend declarations, environment variable definitions and a safe workspace-selector script.
+[Project root](../README.md) · [Full Phase 8 tutorial](../docs/terraform/README.md) · [Terraform file reference](../docs/terraform/09-FILE-REFERENCE.md)
 
-**Do not run `terraform apply` expecting EKS to be created yet.** The VPC, EKS, IAM, EKS add-ons and Helm `helm_release` resource definitions need to be implemented and planned. The starter script does *not* provision anything.
+- [`01-infrastructure/`](01-infrastructure/README.md): Terraform AWS VPC, EKS, IAM, managed node and add-ons.
+- [`02-platform/`](02-platform/README.md): Terraform Helm releases for AWS LBC, F5 NGINX, Argo CD and cert-manager.
+- [`../scripts/select-workspace.sh`](../scripts/select-workspace.sh): initializes S3 backends and selects the same `dev`, `uat` or `prod` CLI workspace in **both roots**.
 
-- `01-infrastructure`: future VPC/EKS IAM resources; `environments/*.tfvars` explicitly specify the environment for the selected CLI workspace.
-- `02-platform`: future Helm and Argo CD installation, separate Terraform state and identical workspace names.
-- `../scripts/select-workspace.sh`: safe workspace selection for both stages after a precreated S3 backend bucket is supplied.
+The old manually created cluster was made using `eksctl`; **this replacement cluster was created using Terraform**, so its AWS resources should be destroyed with Terraform rather than eksctl. The `prod` workspace is a **single-node disposable demo**, not commercial production.
 
-Follow [docs/terraform/README.md](../docs/terraform/README.md) and [docs/terraform/WORKSPACES.md](../docs/terraform/WORKSPACES.md).
+[Read setup guide](../docs/terraform/01-SETUP-AND-WORKSPACES.md), [infrastructure guide](../docs/terraform/02-INFRASTRUCTURE.md), [platform guide](../docs/terraform/03-PLATFORM.md), and [teardown guide](../docs/terraform/08-TEARDOWN.md).

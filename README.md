@@ -11,6 +11,7 @@ This repo documents the **actual AWS lab** through reproducible commands, verifi
 | 05 - CI / Docker | [Containerization, GitHub Actions jobs, SHA-based images and Helm automation](docs/ci-cd/README.md) | **Confirmed:** successful CI run, Docker Hub image tags, Helm bot commit and running image |
 | 06 - Argo CD and Kubernetes resources | [Argo CD Auto Sync, Deployments, Pods and website change](docs/argo-cd/README.md) | **Confirmed:** automated sync, 4/4 workloads, and before/after web change |
 | 07 - Let's Encrypt TLS + HTTPS | [Manual DNS-01, Kubernetes TLS Secret, Helm Ingress and live HTTPS validation](docs/https-tls/README.md) | **Confirmed:** LE trusted certificate, TLS 1.3, HTTPS 200, HTTP 301, Argo CD Healthy, 4/4 Pods |
+| **08 - Terraform IaC and automated HTTPS** | **[Complete Terraform implementation and learning path](docs/terraform/README.md)** · [End-to-end Phase 8 guide](docs/terraform/PHASE-08-IMPLEMENTATION.md) · [Screenshot gallery](docs/terraform/screenshots/README.md) | **Verified on 20 Dec 2026:** `prod` CLI workspace; 50 AWS resources; three Helm releases plus cert-manager; EKS v1.36.7; cert-manager HTTP-01 Ready; trusted TLS 1.3; Argo CD Synced/Healthy at commit `cc2ec08`; Docker Hub tag `sha-0c6f1a151f1179e82c6a68636f05a15ace4a0e0d`; VProfile login working |
 
 ## Documentation approach
 
@@ -56,3 +57,34 @@ Evidence: Argo CD deployed GitOps revision `c2e57d19...` automatically, serving 
 - [Read-only validation script](docs/https-tls/outputs/verify-https-readonly.sh)
 
 Evidence: issued Let's Encrypt wildcard certificate expiring 12 Feb 2027; GoDaddy DNS-01 challenge; Kubernetes `vprofile-tls` Secret; Helm Ingress TLS and F5 NGINX redirect; Argo CD `Synced / Healthy`; TLS 1.3 and trusted HTTPS 200; HTTP-to-HTTPS 301; four application Pods Running. The manual DNS certificate does **not** renew unattended.
+
+## Phase 8 - Terraform IaC, CLI workspaces, Helm GitOps and auto-renewing TLS (verified)
+
+This phase is **a new, disposable EKS cluster**, recreated from the manual lab with Terraform. The workspace is named `prod` **for demonstration only**: one public worker and public subnets are **not a production HA design**. Unlike [Phase 7's manually issued DNS-01 wildcard certificate](docs/https-tls/README.md), **Phase 8 uses cert-manager with a Let's Encrypt HTTP-01 challenge and a hostname-specific certificate that renews automatically while the installation remains running**.
+
+**Full navigation, with direct links to each implementation chapter:**
+
+| Topic | Documentation |
+| --- | --- |
+| Phase 8 overview and deployment sequence | [Phase 8 end-to-end guide](docs/terraform/PHASE-08-IMPLEMENTATION.md) |
+| Prerequisites, state bucket, `prod` workspace | [Setup and workspaces](docs/terraform/01-SETUP-AND-WORKSPACES.md) |
+| `vpc.tf`, `eks.tf`, IAM roles, EBS CSI | [AWS infrastructure implementation](docs/terraform/02-INFRASTRUCTURE.md) |
+| Helm provider, LBC, NGINX, Argo CD, cert-manager | [Platform implementation](docs/terraform/03-PLATFORM.md) |
+| StorageClass, PVC, Secret, Helm, Argo CD | [Kubernetes bootstrap and GitOps](docs/terraform/04-BOOTSTRAP-AND-GITOPS.md) |
+| F5 NGINX and automatic Let's Encrypt HTTP-01 | [cert-manager HTTPS implementation](docs/terraform/05-HTTPS-CERT-MANAGER.md) |
+| JDBC mismatch, MySQL login and CI/image rollout | [Application troubleshooting and login correction](docs/terraform/06-LOGIN-AND-CI.md) |
+| Actual verified outputs and screenshot evidence | [Phase 8 verification evidence](docs/terraform/07-VERIFIED-EVIDENCE.md) |
+| Reverse-order Terraform and Kubernetes teardown | [Safe lab teardown](docs/terraform/08-TEARDOWN.md) |
+| Every Terraform source file explained | [Terraform file-by-file reference](docs/terraform/09-FILE-REFERENCE.md) |
+| Troubleshooting and command quick-reference | [Troubleshooting](docs/terraform/10-TROUBLESHOOTING.md) |
+| `git add`, `.gitignore`, credentials and commit checklist | [Git hygiene and repository files](docs/terraform/11-GIT-CHECKLIST.md) |
+| Terraform documentation index and external references | [Terraform documentation hub](docs/terraform/README.md) |
+| Screenshot evidence with highlighted proof points | [Screenshot gallery and commit trace](docs/terraform/screenshots/README.md) |
+
+![Phase 8 Terraform S3 workspace state files](docs/terraform/screenshots/phase8-remote-state-s3.webp)
+
+![Annotated Argo CD sync proof](docs/terraform/screenshots/phase8-argocd-sync-annotated.png)
+
+**Ownership:** Terraform `01-infrastructure` → AWS VPC/EKS/IAM/add-ons; Terraform `02-platform` → Helm releases; Argo CD → VProfile Helm chart/Kubernetes workloads; cert-manager → `vprofile-tls` certificate/Secret; EBS CSI → MySQL EBS volume. `bootstrap/` objects and the Argo CD Application were applied manually during this run and are described as such.
+
+**Rebuild warning:** Before publishing, preserve all working `.tf` files and both `.terraform.lock.hcl` files; do not commit `.terraform/`, `.tfstate`, or saved `.tfplan` files. See the [Git checklist](docs/terraform/11-GIT-CHECKLIST.md).

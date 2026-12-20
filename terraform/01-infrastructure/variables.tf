@@ -28,8 +28,8 @@ variable "node_instance_type" {
 }
 
 variable "desired_nodes" { type = number }
-variable "min_nodes"     { type = number }
-variable "max_nodes"     { type = number }
+variable "min_nodes" { type = number }
+variable "max_nodes" { type = number }
 
 locals {
   cluster_name = "vprofile-${terraform.workspace}-eks"
